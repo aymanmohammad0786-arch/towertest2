@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Raw & original source media (never commit or bundle)
+raw/
+photos/
+apartmentjpg-frames/
+Drone-jpg-frames/
+Drone1-jpg-frames (1)/
+public/frames/tour/
+/balcony.png
+/bathroom.png
+/bedroom.png
+/livingroom.png
+
+# Logs & OS files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# Generated inspection sheets
+contact-sheet*.jpg
+contact-sheet*.png

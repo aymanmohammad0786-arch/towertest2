@@ -1,0 +1,60 @@
+{
+  "rooms": [
+    {
+      "id": "balcony",
+      "label": "balcony",
+      "originalFilename": "balcony.png",
+      "outputFilename": "balcony.webp",
+      "sourceWidth": 2688,
+      "sourceHeight": 1512,
+      "outputWidth": 1920,
+      "outputHeight": 1080,
+      "aspectRatio": 1.7778,
+      "isPanoramaCandidate": false,
+      "isVerifiedPanorama": false,
+      "bytes": 210552
+    },
+    {
+      "id": "bathroom",
+      "label": "bathroom",
+      "originalFilename": "bathroom.png",
+      "outputFilename": "bathroom.webp",
+      "sourceWidth": 2688,
+      "sourceHeight": 1512,
+      "outputWidth": 1920,
+      "outputHeight": 1080,
+      "aspectRatio": 1.7778,
+      "isPanoramaCandidate": false,
+      "isVerifiedPanorama": false,
+      "bytes": 202266
+    },
+    {
+      "id": "bedroom",
+      "label": "bedroom",
+      "originalFilename": "bedroom.png",
+      "outputFilename": "bedroom.webp",
+      "sourceWidth": 2688,
+      "sourceHeight": 1512,
+      "outputWidth": 1920,
+      "outputHeight": 1080,
+      "aspectRatio": 1.7778,
+      "isPanoramaCandidate": false,
+      "isVerifiedPanorama": false,
+      "bytes": 271434
+    },
+    {
+      "id": "livingroom",
+      "label": "livingroom",
+      "originalFilename": "livingroom.png",
+      "outputFilename": "livingroom.webp",
+      "sourceWidth": 2688,
+      "sourceHeight": 1512,
+      "outputWidth": 1920,
+      "outputHeight": 1080,
+      "aspectRatio": 1.7778,
+      "isPanoramaCandidate": false,
+      "isVerifiedPanorama": false,
+      "bytes": 222434
+    }
+  ]
+}

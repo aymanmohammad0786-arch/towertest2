@@ -1,0 +1,15 @@
+:root {
+  --background: #050505;
+  --text: #FFFFFF;
+  --text-muted: rgba(255, 255, 255, 0.68);
+  --text-subtle: rgba(255, 255, 255, 0.45);
+  --gold: #C7A56A;
+  --gold-bright: #E5C98E;
+  --gold-soft: rgba(199, 165, 106, 0.24);
+  --line: #1A1A1A;
+  --line-light: rgba(255, 255, 255, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --font-display: 'Tenor Sans', Georgia, serif;
+  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
+}

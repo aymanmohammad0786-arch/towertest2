@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Marina Tower — Floor Calibration Tool (mark-floors)</title>
+    <style>
+      @font-face {
+        font-family: 'Tenor Sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('/fonts/tenor-sans-latin-400.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Figtree';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('/fonts/figtree-latin-400.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Figtree';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/figtree-latin-500.woff2') format('woff2');
+      }
+
+      :root {
+        --bg: #050505;
+        --panel: #0d0d0d;
+        --text: #FFFFFF;
+        --muted: rgba(255, 255, 255, 0.65);
+        --gold: #C7A56A;
+        --gold-bright: #E5C98E;
+        --line: #1A1A1A;
+        --danger: #e26d6d;
+        --ok: #79c993;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Figtree', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        min-height: 100vh;
+      }
+
+      .stage-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: #080808;
+        overflow: auto;
+      }
+
+      .canvas-container {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+        line-height: 0;
+        border: 1px solid var(--line);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      }
+
+      #tower-img {
+        display: block;
+        max-width: 100%;
+        max-height: calc(100vh - 90px);
+        width: auto;
+        height: auto;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      #overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+
+      .stage-caption {
+        margin-top: 10px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 22px 20px;
+        background: var(--panel);
+        border-left: 1px solid var(--line);
+        overflow-y: auto;
+        max-height: 100vh;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Tenor Sans', Georgia, serif;
+        font-size: 20px;
+        font-weight: 400;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--gold);
+        letter-spacing: 0.08em;
+      }
+
+      .back-link {
+        color: var(--muted);
+        font-size: 12px;
+        text-decoration: none;
+        letter-spacing: 0.08em;
+      }
+      .back-link:hover { color: var(--gold-bright); }
+
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+      .stat-value {
+        font-family: 'Tenor Sans', Georgia, serif;
+        font-size: 20px;
+        color: var(--gold-bright);
+        margin-top: 2px;
+      }
+
+      .field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+      }
+
+      .field input[type='number'] {
+        width: 90px;
+        padding: 7px 10px;
+        border: 1px solid #2b2b2b;
+        border-radius: 8px;
+        background: #050505;
+        color: var(--text);
+        font-size: 14px;
+        text-align: right;
+      }
+
+      .instructions {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .btn-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      button {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #2c2c2c;
+        background: #141414;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--gold);
+        color: var(--gold-bright);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        grid-column: span 2;
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #050505;
+        font-weight: 600;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--gold-bright);
+        border-color: var(--gold-bright);
+        color: #050505;
+      }
+
+      .btn-danger {
+        color: var(--danger);
+        border-color: rgba(226, 109, 109, 0.35);
+      }
+
+      .status {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.45;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--muted);
+      }
+      .status--error {
+        border-color: rgba(226, 109, 109, 0.6);
+        background: rgba(226, 109, 109, 0.1);
+        color: #f4b2b2;
+      }
+      .status--ok {
+        border-color: rgba(121, 201, 147, 0.55);
+        background: rgba(121, 201, 147, 0.1);
+        color: #bde6cb;
+      }
+
+      .points-box {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #050505;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        max-height: 130px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      textarea#json-output {
+        width: 100%;
+        min-height: 140px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #050505;
+        color: var(--gold-bright);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        resize: vertical;
+      }
+
+      @media (max-width: 960px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          max-height: none;
+          border-left: none;
+          border-top: 1px solid var(--line);
+        }
+        #tower-img {
+          max-height: 60vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <main class="stage-wrap">
+        <div class="canvas-container" id="canvas-container">
+          <img id="tower-img" src="/images/tower.jpg" alt="Original Marina Tower photograph for floor calibration" draggable="false" />
+          <canvas id="overlay" aria-label="Floor boundary marking canvas"></canvas>
+        </div>
+        <div class="stage-caption" id="cursor-readout">
+          Loading original tower photograph...
+        </div>
+      </main>
+
+      <aside class="sidebar">
+        <div>
+          <a href="/" class="back-link">&larr; Back to Marina Tower</a>
+          <h1>Mark Floors</h1>
+          <p class="subtitle">Original-pixel boundary calibration</p>
+        </div>
+
+        <div class="stats">
+          <div>
+            <div class="stat-label">Active Line</div>
+            <div class="stat-value" id="stat-line">1</div>
+          </div>
+          <div>
+            <div class="stat-label">Completed Floors</div>
+            <div class="stat-value" id="stat-floors">0</div>
+          </div>
+          <div>
+            <div class="stat-label">Image Size</div>
+            <div class="stat-value" id="stat-size" style="font-size: 14px;">—</div>
+          </div>
+          <div>
+            <div class="stat-label">Points (Current)</div>
+            <div class="stat-value" id="stat-points">0</div>
+          </div>
+        </div>
+
+        <label class="field" for="first-level">
+          <span>Lowest floor (<code>firstLevel</code>)</span>
+          <input id="first-level" type="number" min="0" step="1" value="1" />
+        </label>
+
+        <ol class="instructions">
+          <li>Mark boundaries from <strong>TOP to BOTTOM</strong>.</li>
+          <li>Click or tap at every visible bend along a floor edge.</li>
+          <li>Press <strong>Enter</strong> (or click <em>Next Line</em>) to finish the line.</li>
+          <li>Every 2 consecutive lines define 1 residential floor.</li>
+          <li>Export / Download and save as <code>public/floors.json</code>.</li>
+        </ol>
+
+        <div class="btn-grid">
+          <button type="button" id="btn-next-line" class="btn-primary">Start Next Line (Enter)</button>
+          <button type="button" id="btn-undo-point">Undo Point</button>
+          <button type="button" id="btn-undo-line">Undo Line</button>
+          <button type="button" id="btn-copy-json">Copy JSON</button>
+          <button type="button" id="btn-download-json">Download JSON</button>
+          <button type="button" id="btn-load-sample">Load Current</button>
+          <button type="button" id="btn-reset" class="btn-danger">Reset All</button>
+        </div>
+
+        <div class="status" id="status-box" role="status" aria-live="polite">
+          Click along the topmost floor boundary to place your first point.
+        </div>
+
+        <div>
+          <div class="stat-label" style="margin-bottom: 6px;">Current Line Coordinates (original px)</div>
+          <div class="points-box" id="points-box">[]</div>
+        </div>
+
+        <div>
+          <div class="stat-label" style="margin-bottom: 6px;">Exported JSON Preview</div>
+          <textarea id="json-output" readonly placeholder="Valid JSON will appear here when you have an even number of completed lines."></textarea>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      (() => {
+        const img = document.getElementById('tower-img');
+        const canvas = document.getElementById('overlay');
+        const ctx = canvas.getContext('2d');
+        const cursorReadout = document.getElementById('cursor-readout');
+        const statLine = document.getElementById('stat-line');
+        const statFloors = document.getElementById('stat-floors');
+        const statSize = document.getElementById('stat-size');
+        const statPoints = document.getElementById('stat-points');
+        const firstLevelInput = document.getElementById('first-level');
+        const pointsBox = document.getElementById('points-box');
+        const jsonOutput = document.getElementById('json-output');
+        const statusBox = document.getElementById('status-box');
+
+        const btnNextLine = document.getElementById('btn-next-line');
+        const btnUndoPoint = document.getElementById('btn-undo-point');
+        const btnUndoLine = document.getElementById('btn-undo-line');
+        const btnCopyJson = document.getElementById('btn-copy-json');
+        const btnDownloadJson = document.getElementById('btn-download-json');
+        const btnLoadSample = document.getElementById('btn-load-sample');
+        const btnReset = document.getElementById('btn-reset');
+
+        let natW = 0;
+        let natH = 0;
+        /** @type {Array<Array<[number, number]>>} */
+        let completedLines = [];
+        /** @type {Array<[number, number]>} */
+        let currentLine = [];
+        /** @type {[number, number] | null} */
+        let hoverPt = null;
+
+        function setStatus(message, kind) {
+          statusBox.textContent = message;
+          statusBox.className = 'status' + (kind ? ' status--' + kind : '');
+        }
+
+        function resizeCanvas() {
+          if (!natW || !natH) return;
+          const rect = img.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(1, Math.round(rect.width * dpr));
+          canvas.height = Math.max(1, Math.round(rect.height * dpr));
+          canvas.style.width = rect.width + 'px';
+          canvas.style.height = rect.height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          render();
+        }
+
+        function clientToImageCoords(clientX, clientY) {
+          const rect = img.getBoundingClientRect();
+          const scaleX = natW / Math.max(1, rect.width);
+          const scaleY = natH / Math.max(1, rect.height);
+          const x = Math.round((clientX - rect.left) * scaleX);
+          const y = Math.round((clientY - rect.top) * scaleY);
+          return [
+            Math.max(0, Math.min(natW, x)),
+            Math.max(0, Math.min(natH, y)),
+          ];
+        }
+
+        function imageToCanvasCoords(pt) {
+          const rect = img.getBoundingClientRect();
+          return [
+            (pt[0] / natW) * rect.width,
+            (pt[1] / natH) * rect.height,
+          ];
+        }
+
+        function render() {
+          if (!natW || !natH) return;
+          const rect = img.getBoundingClientRect();
+          ctx.clearRect(0, 0, rect.width, rect.height);
+
+          // Draw paired floor fills softly for visual confirmation
+          for (let i = 0; i + 1 < completedLines.length; i += 2) {
+            const top = completedLines[i];
+            const bot = completedLines[i + 1];
+            const poly = [...top, ...[...bot].reverse()];
+            ctx.beginPath();
+            poly.forEach((p, idx) => {
+              const [cx, cy] = imageToCanvasCoords(p);
+              if (idx === 0) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            });
+            ctx.closePath();
+            ctx.fillStyle = (i / 2) % 2 === 0
+              ? 'rgba(199, 165, 106, 0.16)'
+              : 'rgba(255, 255, 255, 0.08)';
+            ctx.fill();
+          }
+
+          // Completed lines
+          completedLines.forEach((line, lineIdx) => {
+            ctx.beginPath();
+            line.forEach((p, i) => {
+              const [cx, cy] = imageToCanvasCoords(p);
+              if (i === 0) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            });
+            ctx.strokeStyle = lineIdx % 2 === 0 ? '#E5C98E' : 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            line.forEach((p) => {
+              const [cx, cy] = imageToCanvasCoords(p);
+              ctx.beginPath();
+              ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+              ctx.fillStyle = lineIdx % 2 === 0 ? '#E5C98E' : '#FFFFFF';
+              ctx.fill();
+            });
+          });
+
+          // Active line
+          if (currentLine.length > 0) {
+            ctx.beginPath();
+            currentLine.forEach((p, i) => {
+              const [cx, cy] = imageToCanvasCoords(p);
+              if (i === 0) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            });
+            if (hoverPt) {
+              const [hx, hy] = imageToCanvasCoords(hoverPt);
+              ctx.lineTo(hx, hy);
+            }
+            ctx.strokeStyle = '#ffdf8e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            currentLine.forEach((p) => {
+              const [cx, cy] = imageToCanvasCoords(p);
+              ctx.beginPath();
+              ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#050505';
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = '#ffdf8e';
+              ctx.stroke();
+            });
+          }
+
+          // Update stats
+          statLine.textContent = String(completedLines.length + 1);
+          statFloors.textContent = String(Math.floor(completedLines.length / 2));
+          statPoints.textContent = String(currentLine.length);
+          pointsBox.textContent = JSON.stringify(currentLine);
+
+          btnUndoPoint.disabled = currentLine.length === 0;
+          btnUndoLine.disabled = completedLines.length === 0;
+        }
+
+        function finishCurrentLine() {
+          if (currentLine.length < 2) {
+            setStatus('Each boundary line requires at least 2 points before starting the next line.', 'error');
+            return;
+          }
+          completedLines.push(currentLine.slice());
+          currentLine = [];
+          render();
+          updatePreview();
+          setStatus(
+            completedLines.length % 2 === 0
+              ? `Saved line ${completedLines.length}. Floor pair complete (${completedLines.length / 2} total).`
+              : `Saved line ${completedLines.length}. Now mark its lower boundary line.`,
+            'ok'
+          );
+        }
+
+        function validateForExport() {
+          if (!natW || !natH) return { ok: false, error: 'Original tower image has not finished loading.' };
+          const allLines = currentLine.length > 0 ? [...completedLines, currentLine] : completedLines;
+          if (allLines.length === 0) return { ok: false, error: 'No floor lines have been marked yet.' };
+          if (currentLine.length > 0) {
+            return { ok: false, error: 'Finish or undo the active line (press Enter) before exporting.' };
+          }
+          if (allLines.length % 2 !== 0) {
+            return { ok: false, error: `Odd number of lines (${allLines.length}). Every floor requires exactly 2 boundary lines.` };
+          }
+          for (let i = 0; i < allLines.length; i++) {
+            const line = allLines[i];
+            if (!Array.isArray(line) || line.length < 2) {
+              return { ok: false, error: `Line ${i + 1} must contain at least 2 points.` };
+            }
+            for (let j = 0; j < line.length; j++) {
+              const [x, y] = line[j];
+              if (x < 0 || x > natW || y < 0 || y > natH) {
+                return { ok: false, error: `Point [${x}, ${y}] on line ${i + 1} is outside ${natW}x${natH} bounds.` };
+              }
+            }
+          }
+          const firstLevel = Number.parseInt(firstLevelInput.value, 10);
+          if (!Number.isInteger(firstLevel)) {
+            return { ok: false, error: 'firstLevel must be a valid integer.' };
+          }
+          return {
+            ok: true,
+            payload: {
+              image: [natW, natH],
+              firstLevel,
+              lines: allLines,
+            },
+          };
+        }
+
+        function updatePreview() {
+          const check = validateForExport();
+          if (check.ok) {
+            jsonOutput.value = JSON.stringify(check.payload, null, 2);
+          } else {
+            jsonOutput.value = '';
+          }
+        }
+
+        img.addEventListener('load', () => {
+          natW = img.naturalWidth;
+          natH = img.naturalHeight;
+          statSize.textContent = natW + '×' + natH;
+          cursorReadout.textContent = `Original image: ${natW}×${natH} px — click to add boundary points`;
+          resizeCanvas();
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!natW || !natH) return;
+          const pt = clientToImageCoords(e.clientX, e.clientY);
+          hoverPt = pt;
+          cursorReadout.textContent = `Image px: [${pt[0]}, ${pt[1]}]  |  Original: ${natW}×${natH} px`;
+          render();
+        });
+
+        canvas.addEventListener('pointerleave', () => {
+          hoverPt = null;
+          render();
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (!natW || !natH) return;
+          e.preventDefault();
+          const pt = clientToImageCoords(e.clientX, e.clientY);
+          currentLine.push(pt);
+          render();
+          setStatus(`Added point [${pt[0]}, ${pt[1]}] to line ${completedLines.length + 1}.`, '');
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (document.activeElement === firstLevelInput || document.activeElement === jsonOutput) return;
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            finishCurrentLine();
+          } else if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            if (currentLine.length > 0) {
+              currentLine.pop();
+              render();
+            } else if (completedLines.length > 0) {
+              completedLines.pop();
+              render();
+              updatePreview();
+            }
+          }
+        });
+
+        firstLevelInput.addEventListener('change', updatePreview);
+
+        btnNextLine.addEventListener('click', finishCurrentLine);
+        btnUndoPoint.addEventListener('click', () => {
+          if (currentLine.length === 0) return;
+          currentLine.pop();
+          render();
+          setStatus('Removed last point from active line.', '');
+        });
+        btnUndoLine.addEventListener('click', () => {
+          if (completedLines.length === 0) return;
+          completedLines.pop();
+          render();
+          updatePreview();
+          setStatus('Removed last completed line.', '');
+        });
+
+        btnCopyJson.addEventListener('click', async () => {
+          const check = validateForExport();
+          if (!check.ok) {
+            setStatus(check.error, 'error');
+            return;
+          }
+          const json = JSON.stringify(check.payload, null, 2);
+          jsonOutput.value = json;
+          try {
+            await navigator.clipboard.writeText(json);
+            setStatus(`Copied valid floors.json (${check.payload.lines.length / 2} floors) to clipboard.`, 'ok');
+          } catch {
+            jsonOutput.select();
+            setStatus('JSON generated below. Press Ctrl+C / Cmd+C to copy.', 'ok');
+          }
+        });
+
+        btnDownloadJson.addEventListener('click', () => {
+          const check = validateForExport();
+          if (!check.ok) {
+            setStatus(check.error, 'error');
+            return;
+          }
+          const json = JSON.stringify(check.payload, null, 2) + '\n';
+          jsonOutput.value = json;
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'floors.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          setStatus(`Downloaded floors.json (${check.payload.lines.length / 2} floors). Replace public/floors.json with this file.`, 'ok');
+        });
+
+        btnLoadSample.addEventListener('click', async () => {
+          try {
+            const res = await fetch('/floors.json', { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (!Array.isArray(data.lines)) throw new Error('Missing lines array');
+            completedLines = data.lines;
+            currentLine = [];
+            if (Number.isInteger(data.firstLevel)) {
+              firstLevelInput.value = String(data.firstLevel);
+            }
+            render();
+            updatePreview();
+            setStatus(`Loaded ${completedLines.length} lines (${completedLines.length / 2} floors) from /floors.json.`, 'ok');
+          } catch (err) {
+            setStatus('Could not load /floors.json: ' + (err instanceof Error ? err.message : String(err)), 'error');
+          }
+        });
+
+        btnReset.addEventListener('click', () => {
+          completedLines = [];
+          currentLine = [];
+          jsonOutput.value = '';
+          render();
+          setStatus('Calibration reset. Click along the topmost floor boundary to begin.', '');
+        });
+
+        if (img.complete && img.naturalWidth > 0) {
+          img.dispatchEvent(new Event('load'));
+        }
+      })();
+    </script>
+  </body>
+</html>

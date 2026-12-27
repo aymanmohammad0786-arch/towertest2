@@ -1,0 +1,34 @@
+{
+  "name": "marina-tower",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:security": "tsx scripts/test-security.ts",
+    "frames:convert": "tsx scripts/convert-frames.ts",
+    "frames:validate": "tsx scripts/validate-frames.ts",
+    "frames:contact-sheet": "tsx scripts/generate-contact-sheet.ts"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/figtree": "^5.2.5",
+    "@fontsource/tenor-sans": "^5.2.5",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
